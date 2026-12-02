@@ -11,9 +11,7 @@ bun install
 To run:
 
 ```bash
-bun run start
-bun run test     
+bun run start # args --year=YYYY --day=X --year=X-Y (range)
+bun run test  # args --year=YYYY --day=X --year=X-Y (range)   
 bun run generate # args --year=YYYY generates a full year of folders based on the ./template
 ```
-
-This project was created using `bun init` in bun v1.0.4. [Bun](https://bun.sh) is a fast all-in-one JavaScript runtime.
