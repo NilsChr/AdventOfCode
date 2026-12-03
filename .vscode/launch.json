@@ -1,6 +1,7 @@
 {
     "version": "0.2.0",
     "configurations": [
+
         {
             "type": "bun",
             "request": "launch",
@@ -14,7 +15,7 @@
                 "FILE": "test" 
             },
             "args": [
-                "--day=9"
+                "--day=3"
             ],
             "program": "${workspaceFolder}/package.json", 
             "cwd": "${workspaceFolder}"

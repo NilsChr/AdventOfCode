@@ -1,6 +1,12 @@
 export type Vec2 = { x: number; y: number };
 export const Vec2 = {
   create: (x: number = 0, y: number = 0): Vec2 => ({ x, y }),
+  createFromString: (point: string): Vec2 => {
+    const points = point.split(",");
+    const x = parseInt(points[0]);
+    const y = parseInt(points[1]);
+    return { x, y };
+  },
 
   add: (a: Vec2, b: Vec2): Vec2 => ({ x: a.x + b.x, y: a.y + b.y }),
   subtract: (a: Vec2, b: Vec2): Vec2 => ({ x: a.x - b.x, y: a.y - b.y }),
@@ -18,7 +24,7 @@ export const Vec2 = {
 
   lerp: (a: Vec2, b: Vec2, t: number): Vec2 => ({
     x: a.x + (b.x - a.x) * t,
-    y: a.y + (b.y - a.y) * t
+    y: a.y + (b.y - a.y) * t,
   }),
 
   distanceTo: (a: Vec2, b: Vec2): number =>
@@ -54,6 +60,5 @@ export const Vec2 = {
 
   equals: (a: Vec2, b: Vec2): boolean => a.x === b.x && a.y === b.y,
 
-  toString: (v: Vec2): string => `${v.x},${v.y}`
+  toString: (v: Vec2): string => `${v.x},${v.y}`,
 };
-
