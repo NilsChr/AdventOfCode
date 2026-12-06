@@ -1,6 +1,7 @@
 import { join } from "path";
 import { parseFileToRows } from "../../../helpers/fileParser";
 import { graphDijkstra } from "../../../helpers/graph/graphDijkstra";
+import { rotateGrid } from "../../../helpers/gridHelpers";
 
 const config = {
   find:  process.env.FILE === "test" ? 7 : 2026,
@@ -78,13 +79,13 @@ function part_3(graph: Map<number, number[]>): [number, string] {
     }
   }
 
-  const rotated1 = rotateClockwise(grid);
-  const rotated2 = rotateClockwise(rotated1);
-  const rotated3 = rotateClockwise(rotated2);
+  
+  const rotated1 = rotateGrid(grid,90);
+  const rotated2 = rotateGrid(rotated1, 90);
+  const rotated3 = rotateGrid(rotated2, 90);
 
   const base = [grid, rotated1, rotated2, rotated3];
   const all = base.flatMap((g) => [g.map((r) => [...r].reverse())]);
-  console.log(all.length)
   let task2 = "none";
   all.forEach((g, i) => {
     let res = find(g, 1);
@@ -106,18 +107,6 @@ function searchGrid(
   return null;
 }
 
-function rotateClockwise(grid: number[][]): number[][] {
-  const n = grid.length;
-  const rotated: number[][] = Array.from({ length: n }, () => new Array(n));
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
-      // element at (r, c) moves to (c, n - 1 - r)
-      rotated[c][n - 1 - r] = grid[r][c];
-    }
-  }
-  return rotated;
-}
-
 function find(grid: number[][], search: number): string {
   const id1 = searchGrid(grid, search);
   if (!id1) return "";
@@ -135,27 +124,5 @@ function find(grid: number[][], search: number): string {
   if (real3.x !== config.id3.x || real3.y !== config.id3.y) return "";
 
   const t = searchGrid(grid, config.find);
-  return `${t!.y + deltaY},${t!.x + deltaX}`;
-}
-
-function find_old(grid: number[][], search: number): string {
-  const id1 = searchGrid(grid, search);
-  if (!id1) return "";
-
-  const deltaX = 30 - id1.x;
-  const deltaY = 47 - id1.y;
-
-  const id2 = searchGrid(grid, 2);
-  const id3 = searchGrid(grid, 3);
-  if (!id2 || !id3) return "";
-
-  const real2 = { x: id2.x + deltaX, y: id2.y + deltaY };
-  const real3 = { x: id3.x + deltaX, y: id3.y + deltaY };
-  if (real2.x !== 59 || real2.y !== 29) return "";
-  if (real3.x !== 35 || real3.y !== 56) return "";
-
-  //console.log("MATCH delta", deltaX, deltaY);
-  const t = searchGrid(grid, 2026);
-  //console.log("2026 real", t && { x: t.x + deltaX, y: t.y + deltaY });
   return `${t!.y + deltaY},${t!.x + deltaX}`;
 }

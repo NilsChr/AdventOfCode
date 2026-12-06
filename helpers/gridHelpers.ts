@@ -52,3 +52,30 @@ export function findCellsByValue(grid: string[][], value: string): Vec2[] {
     }
     return out;
 }
+
+export type Degrees = 90 | 180 | 270;
+
+// One clockwise quarter turn. Works for non-square grids too.
+function rotateQuarterTurn<T>(grid: T[][]): T[][] {
+  const rows = grid.length;
+  const cols = rows > 0 ? grid[0].length : 0;
+  const rotated: T[][] = Array.from({ length: cols }, () => new Array<T>(rows));
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      rotated[c][rows - 1 - r] = grid[r][c];
+    }
+  }
+  return rotated;
+}
+
+/**
+ * Rotates a grid clockwise by the given number of degrees.
+ */
+export function rotateGrid<T>(grid: T[][], degrees: Degrees): T[][] {
+  const quarterTurns = degrees / 90;
+  let result = grid;
+  for (let i = 0; i < quarterTurns; i++) {
+    result = rotateQuarterTurn(result);
+  }
+  return result;
+}

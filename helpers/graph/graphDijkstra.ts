@@ -5,48 +5,81 @@ interface ShortestPath {
   distance: number;
 }
 
+// Minimal binary min-heap of [priority, node]
+class MinHeap {
+  private a: [number, number][] = [];
+
+  get size(): number {
+    return this.a.length;
+  }
+
+  push(item: [number, number]): void {
+    const a = this.a;
+    a.push(item);
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (a[p][0] <= a[i][0]) break;
+      [a[p], a[i]] = [a[i], a[p]];
+      i = p;
+    }
+  }
+
+  pop(): [number, number] | undefined {
+    const a = this.a;
+    if (a.length === 0) return undefined;
+    const top = a[0];
+    const last = a.pop()!;
+    if (a.length > 0) {
+      a[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < a.length && a[l][0] < a[m][0]) m = l;
+        if (r < a.length && a[r][0] < a[m][0]) m = r;
+        if (m === i) break;
+        [a[m], a[i]] = [a[i], a[m]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}
+
 export function graphDijkstra(
   graph: Graph,
   source: number,
   target: number,
-  weight = 1 
+  weight = 1,
 ): ShortestPath | null {
+  if (!graph.has(source) || !graph.has(target)) return null;
 
-  const unvisited = new Set<number>();
-  for (const [node, neighbours] of graph) {
-    unvisited.add(node);
-    neighbours.forEach((n) => unvisited.add(n));
-  }
-  if (!unvisited.has(source) || !unvisited.has(target)) return null;
-
-  const dist = new Map<number, number>();
+  const dist = new Map<number, number>([[source, 0]]);
   const prev = new Map<number, number>();
-  for (const node of unvisited) dist.set(node, Infinity);
-  dist.set(source, 0);
+  const done = new Set<number>();
+  const heap = new MinHeap();
+  heap.push([0, source]);
 
-  while (unvisited.size > 0) {
-    let current: number | undefined;
-    for (const node of unvisited) {
-      if (current === undefined || dist.get(node)! < dist.get(current)!) {
-        current = node;
-      }
-    }
-    if (current === undefined || dist.get(current) === Infinity) break;
-
-    unvisited.delete(current);
+  while (heap.size > 0) {
+    const [d, current] = heap.pop()!;
+    if (done.has(current)) continue; // stale heap entry
+    done.add(current);
     if (current === target) break;
 
     for (const neighbour of graph.get(current) ?? []) {
-      if (!unvisited.has(neighbour)) continue;
-      const alt = dist.get(current)! + weight;
-      if (alt < dist.get(neighbour)!) {
+      if (done.has(neighbour)) continue;
+      const alt = d + weight;
+      if (alt < (dist.get(neighbour) ?? Infinity)) {
         dist.set(neighbour, alt);
         prev.set(neighbour, current);
+        heap.push([alt, neighbour]);
       }
     }
   }
 
-  if (dist.get(target) === Infinity) return null; 
+  if (!done.has(target)) return null;
 
   const path = [target];
   let node = target;
