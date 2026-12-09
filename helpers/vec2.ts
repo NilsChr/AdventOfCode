@@ -60,5 +60,5 @@ export const Vec2 = {
 
   equals: (a: Vec2, b: Vec2): boolean => a.x === b.x && a.y === b.y,
 
-  toString: (v: Vec2): string => `${v.x},${v.y}`,
+  toString: (v: Vec2 | null): string => `${v?.x},${v?.y}`,
 };
