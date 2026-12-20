@@ -67,6 +67,7 @@ function part1(grid: string[][]): number {
 interface RobotJob {
   pos: Vec2;
   target: Vec2;
+  path: Vec2[];
 }
 function brüteForce(grid: string[][]): number {
   let robots: Vec2[] = [];
@@ -88,8 +89,8 @@ function brüteForce(grid: string[][]): number {
         robotJobs.push({
           pos: Vec2.copy(robot),
           target: Vec2.copy(path[path.length - 1]),
+          path: path,
         });
-        //fewestInstructinos += path.length -1
       }
     }
   }
@@ -103,6 +104,51 @@ function brüteForce(grid: string[][]): number {
 
   const visited: Set<string> = new Set();
 
+  function moveRobots(robotJobs: RobotJob[], steps: Vec2[]): Vec2[] {
+    if (
+      robotJobs.filter((r) => Vec2.equals(r.pos, r.target)).length ===
+        robotJobs.length
+    ) {
+      console.log("TARGET!");
+      return steps;
+    }
+
+    let shortest: number = Infinity;
+    let shortestIndex = -1;
+    for (let i = 0; i < robotJobs.length; i++) {
+      if (robotJobs[i].path.length < shortest && robotJobs[i].path.length > 1) {
+        shortest = robotJobs[i].path.length;
+        shortestIndex = i;
+      }
+    }
+
+    const key = robotJobs.map((p) => Vec2.toString(p.pos)).join(";");
+    if (visited.has(key)) {
+      console.log('VISTITED', key)
+      return []
+    }
+    visited.add(key);
+
+    const job = robotJobs[shortestIndex];
+    const path = job.path;
+    //console.log('PATH', path)
+    const delta = Vec2.subtract(path[1], job.pos);
+
+    for (let job of robotJobs) {
+      const nextPos = Vec2.add(job.pos, delta);
+      if (grid[nextPos.y][nextPos.x] === "#") continue;
+      job.pos = nextPos;
+      job.path = Dijkstras.findShortestPath(grid, job.pos, job.target);
+    }
+
+    return moveRobots(robotJobs, [...steps, delta]);
+  }
+
+  let m = moveRobots(robotJobs, []);
+  console.log(m.length);
+  return m.length;
+
+  /*
   function moveRobots(dir: Vec2, robotJobs: RobotJob[], steps: Vec2[]): Vec2[] {
     if (
       robotJobs.filter((r) => Vec2.equals(r.pos, r.target)).length ===
@@ -144,4 +190,5 @@ function brüteForce(grid: string[][]): number {
   const shortest = Math.min(...lengths);
   console.log("Shortest: ", shortest);
   return shortest;
+  */
 }
